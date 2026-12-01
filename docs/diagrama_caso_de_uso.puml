@@ -1,0 +1,12 @@
+@startuml
+left to right direction
+actor "Usuário da API" as U
+rectangle "Sistema Baozi Store" {
+ usecase "Gerenciar clientes\n(Cadastrar, listar, consultar, atualizar, excluir)" as C
+ usecase "Gerenciar produtos\n(Cadastrar, listar, consultar, atualizar, excluir)" as P
+ usecase "Gerenciar pedidos\n(Cadastrar, listar, consultar, atualizar, excluir)" as O
+}
+U --> C
+U --> P
+U --> O
+@enduml

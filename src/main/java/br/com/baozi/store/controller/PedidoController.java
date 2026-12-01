@@ -1,0 +1,12 @@
+package br.com.baozi.store.controller;
+import br.com.baozi.store.dto.*; import br.com.baozi.store.model.*; import br.com.baozi.store.repository.*; import br.com.baozi.store.exception.*; import jakarta.validation.*; import org.springframework.http.*; import org.springframework.web.bind.annotation.*; import java.util.*;
+@RestController @RequestMapping("/api/pedidos") public class PedidoController{
+ private final PedidoRepository pedidos; private final ClienteRepository clientes; private final ProdutoRepository produtos;
+ public PedidoController(PedidoRepository p,ClienteRepository c,ProdutoRepository pr){pedidos=p;clientes=c;produtos=pr;}
+ private PedidoResponse dto(Pedido p){return new PedidoResponse(p.getId(),p.getCliente().getId(),p.getCliente().getNome(),p.getProduto().getId(),p.getProduto().getNome(),p.getQuantidade());}
+ @PostMapping public ResponseEntity<PedidoResponse> criar(@Valid @RequestBody PedidoRequest r){Cliente c=clientes.findById(r.clienteId()).orElseThrow(()->new ResourceNotFoundException("Cliente não encontrado: "+r.clienteId()));Produto pr=produtos.findById(r.produtoId()).orElseThrow(()->new ResourceNotFoundException("Produto não encontrado: "+r.produtoId()));return ResponseEntity.status(201).body(dto(pedidos.save(new Pedido(c,pr,r.quantidade()))));}
+ @GetMapping public List<PedidoResponse> listar(){return pedidos.findAll().stream().map(this::dto).toList();}
+ @GetMapping("/{id}") public PedidoResponse buscar(@PathVariable Long id){return dto(pedidos.findById(id).orElseThrow(()->new ResourceNotFoundException("Pedido não encontrado: "+id)));}
+ @PutMapping("/{id}") public PedidoResponse atualizar(@PathVariable Long id,@Valid @RequestBody PedidoRequest r){Pedido p=pedidos.findById(id).orElseThrow(()->new ResourceNotFoundException("Pedido não encontrado: "+id));Cliente c=clientes.findById(r.clienteId()).orElseThrow(()->new ResourceNotFoundException("Cliente não encontrado: "+r.clienteId()));Produto pr=produtos.findById(r.produtoId()).orElseThrow(()->new ResourceNotFoundException("Produto não encontrado: "+r.produtoId()));p.setCliente(c);p.setProduto(pr);p.setQuantidade(r.quantidade());return dto(pedidos.save(p));}
+ @DeleteMapping("/{id}") public ResponseEntity<Void> excluir(@PathVariable Long id){pedidos.delete(pedidos.findById(id).orElseThrow(()->new ResourceNotFoundException("Pedido não encontrado: "+id)));return ResponseEntity.noContent().build();}
+}
